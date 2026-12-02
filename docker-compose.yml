@@ -1,0 +1,40 @@
+
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: smartstock-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    container_name: smartstock-backend
+    ports:
+      - "5001:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/smartstock
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:8
+    container_name: smartstock-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
