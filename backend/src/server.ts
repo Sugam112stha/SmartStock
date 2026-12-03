@@ -2,17 +2,13 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import connectDB from "./config/db.js";
 
 const app = express();
 
-// Middleware
-app.use(cors({
-  origin: "http://localhost:5173"
-}));
-
+app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
-// Health check API
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -21,9 +17,14 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Server
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`SmartStock API running on port ${PORT}`);
-});
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`SmartStock API running on port ${PORT}`);
+  });
+};
+
+startServer();
